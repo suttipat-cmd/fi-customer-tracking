@@ -20,3 +20,12 @@ the theme variables rather than hard-coded accent colours.
 - Check light and dark modes, long Thai text, focus states, desktop and mobile
   widths whenever changing a shared component. Do not change data, permissions
   or submit behaviour as part of visual-only work.
+
+## Seasonal presentation
+
+The optional Pixel Christmas Office layer lives in `christmas.css` and uses
+`data-christmas` on the root. The default is active from 1 December through
+5 January in Bangkok time. The header button saves an explicit on/off choice
+in that browser's local storage; it does not alter user profiles or database
+data. Existing accent colours and semantic status colours remain in use.
+Decorations are non-interactive and the existing loader respects reduced motion.

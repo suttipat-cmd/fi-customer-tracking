@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "0.16.14-customer-pagination-memory";
+  const APP_VERSION = "0.16.16-christmas-office";
   window.FI_APP_VERSION = APP_VERSION;
 
   // Public browser configuration only. Never place a database password,
@@ -490,6 +490,34 @@
     const month = String(bangkok.getMonth() + 1).padStart(2, "0");
     const day = String(bangkok.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+  }
+
+  // Presentation-only preference; no profile or database data is changed.
+  const CHRISTMAS_PREFERENCE_KEY = "fi-christmas-office";
+  function isChristmasSeason(date = bangkokDate()) {
+    const monthDay = String(date).slice(5);
+    return monthDay >= "12-01" || monthDay <= "01-05";
+  }
+
+  function applyChristmasTheme(enabled, save = false) {
+    document.documentElement.dataset.christmas = enabled ? "on" : "off";
+    const toggle = document.getElementById("christmas-theme-toggle");
+    if (toggle) {
+      const label = enabled ? "ปิดธีมคริสต์มาส" : "เปิดธีมคริสต์มาส";
+      toggle.setAttribute("aria-pressed", String(enabled));
+      toggle.title = label;
+    }
+    if (save) {
+      try { window.localStorage.setItem(CHRISTMAS_PREFERENCE_KEY, enabled ? "on" : "off"); }
+      catch (error) { console.warn("ไม่สามารถจำการตั้งค่าธีมเทศกาล", error); }
+    }
+  }
+
+  function initChristmasTheme() {
+    let preference = null;
+    try { preference = window.localStorage.getItem(CHRISTMAS_PREFERENCE_KEY); }
+    catch (error) { console.warn("ไม่สามารถอ่านการตั้งค่าธีมเทศกาล", error); }
+    applyChristmasTheme(preference === "on" || (preference !== "off" && isChristmasSeason()));
   }
   function normalizeError(error) {
     const message = error?.message || String(error || "เกิดข้อผิดพลาด");
@@ -3612,6 +3640,7 @@ function masterListHtml(groupKey) {
   }
 
   async function init() {
+    initChristmasTheme();
     applyThemePreferences({ theme_mode: "light", theme_accent: "#2f68e6" });
     bindGlobalEvents();
 
@@ -4261,6 +4290,10 @@ async function renderDashboard() {
 
   el.mainContent.innerHTML = `
     ${pageHeader("ภาพรวม", `ข้อมูลล่าสุด ณ ${updatedAt}`)}
+    <section class="christmas-banner" aria-label="คำอวยพรเทศกาล">
+      <div class="christmas-banner-copy"><span class="christmas-eyebrow">✦ PIXEL CHRISTMAS OFFICE ✦</span><h2>Merry Christmas &amp; Happy New Year</h2><p>ส่งความสุขและพลังดี ๆ ให้ทุกวันทำงาน</p></div>
+      <div class="christmas-banner-art" aria-hidden="true"><img src="assets/loading/fi-robot-loader-2.png?v=0.16.10" alt=""><span class="christmas-art-hat"></span><span class="christmas-art-tree">★</span><span class="christmas-art-gift"></span></div>
+    </section>
     <section class="cards-grid cards-grid-3" style="margin-bottom:20px">
       <div class="card stat-card">
         <div class="stat-card-header">
@@ -8095,6 +8128,9 @@ async function deleteContact(contactKey) {
 
       try {
         switch (action) {
+          case "toggle-christmas-theme":
+            applyChristmasTheme(document.documentElement.dataset.christmas !== "on", true);
+            break;
           case "toggle-sidebar": {
             if (window.innerWidth <= 820) {
               const open = !el.sidebar.classList.contains("open");
