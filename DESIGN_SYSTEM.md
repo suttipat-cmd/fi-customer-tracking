@@ -25,7 +25,8 @@ the theme variables rather than hard-coded accent colours.
 
 The optional Pixel Christmas Office layer lives in `christmas.css` and uses
 `data-christmas` on the root. The default is active from 1 December through
-5 January in Bangkok time. The header button saves an explicit on/off choice
-in that browser's local storage; it does not alter user profiles or database
+5 January in Bangkok time. The header selector offers automatic/on/off; an
+explicit choice is saved in that browser's local storage, while automatic
+removes the override. It does not alter user profiles or database
 data. Existing accent colours and semantic status colours remain in use.
 Decorations are non-interactive and the existing loader respects reduced motion.

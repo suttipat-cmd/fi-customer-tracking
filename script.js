@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "0.16.16-christmas-office";
+  const APP_VERSION = "0.16.17-christmas-polish";
   window.FI_APP_VERSION = APP_VERSION;
 
   // Public browser configuration only. Never place a database password,
@@ -499,16 +499,17 @@
     return monthDay >= "12-01" || monthDay <= "01-05";
   }
 
-  function applyChristmasTheme(enabled, save = false) {
+  function applyChristmasTheme(mode, save = false) {
+    if (!["auto", "on", "off"].includes(mode)) mode = "auto";
+    const enabled = mode === "on" || (mode === "auto" && isChristmasSeason());
     document.documentElement.dataset.christmas = enabled ? "on" : "off";
-    const toggle = document.getElementById("christmas-theme-toggle");
-    if (toggle) {
-      const label = enabled ? "ปิดธีมคริสต์มาส" : "เปิดธีมคริสต์มาส";
-      toggle.setAttribute("aria-pressed", String(enabled));
-      toggle.title = label;
-    }
+    const control = document.getElementById("christmas-theme-mode");
+    if (control) control.value = mode;
     if (save) {
-      try { window.localStorage.setItem(CHRISTMAS_PREFERENCE_KEY, enabled ? "on" : "off"); }
+      try {
+        if (mode === "auto") window.localStorage.removeItem(CHRISTMAS_PREFERENCE_KEY);
+        else window.localStorage.setItem(CHRISTMAS_PREFERENCE_KEY, mode);
+      }
       catch (error) { console.warn("ไม่สามารถจำการตั้งค่าธีมเทศกาล", error); }
     }
   }
@@ -517,7 +518,7 @@
     let preference = null;
     try { preference = window.localStorage.getItem(CHRISTMAS_PREFERENCE_KEY); }
     catch (error) { console.warn("ไม่สามารถอ่านการตั้งค่าธีมเทศกาล", error); }
-    applyChristmasTheme(preference === "on" || (preference !== "off" && isChristmasSeason()));
+    applyChristmasTheme(preference === "on" || preference === "off" ? preference : "auto");
   }
   function normalizeError(error) {
     const message = error?.message || String(error || "เกิดข้อผิดพลาด");
@@ -4292,7 +4293,7 @@ async function renderDashboard() {
     ${pageHeader("ภาพรวม", `ข้อมูลล่าสุด ณ ${updatedAt}`)}
     <section class="christmas-banner" aria-label="คำอวยพรเทศกาล">
       <div class="christmas-banner-copy"><span class="christmas-eyebrow">✦ PIXEL CHRISTMAS OFFICE ✦</span><h2>Merry Christmas &amp; Happy New Year</h2><p>ส่งความสุขและพลังดี ๆ ให้ทุกวันทำงาน</p></div>
-      <div class="christmas-banner-art" aria-hidden="true"><img src="assets/loading/fi-robot-loader-2.png?v=0.16.10" alt=""><span class="christmas-art-hat"></span><span class="christmas-art-tree">★</span><span class="christmas-art-gift"></span></div>
+      <div class="christmas-banner-art" aria-hidden="true"><span class="christmas-art-robot"><img src="assets/loading/fi-robot-loader-2.png?v=0.16.10" alt=""><span class="christmas-art-hat"></span></span><span class="christmas-art-tree">★</span><span class="christmas-art-gift"></span></div>
     </section>
     <section class="cards-grid cards-grid-3" style="margin-bottom:20px">
       <div class="card stat-card">
@@ -8038,7 +8039,9 @@ async function deleteContact(contactKey) {
     document.addEventListener("change", async (event) => {
       const target = event.target;
       try {
-        if (target.matches("[data-customer-list-column-toggle]")) {
+        if (target.id === "christmas-theme-mode") {
+          applyChristmasTheme(target.value, true);
+        } else if (target.matches("[data-customer-list-column-toggle]")) {
           setCustomerListColumnEnabled(target.dataset.customerListColumnToggle, target.checked);
         } else if (["customer-list-sort-column", "customer-list-sort-direction"].includes(target.id)) {
           syncCustomerListSettingsDraftFromControls();
@@ -8128,9 +8131,6 @@ async function deleteContact(contactKey) {
 
       try {
         switch (action) {
-          case "toggle-christmas-theme":
-            applyChristmasTheme(document.documentElement.dataset.christmas !== "on", true);
-            break;
           case "toggle-sidebar": {
             if (window.innerWidth <= 820) {
               const open = !el.sidebar.classList.contains("open");
